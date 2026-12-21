@@ -1,0 +1,51 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unit Tests — PDF Tool</title>
+  <style>
+    body { font-family: monospace; padding: 24px; background: #0f172a; color: #e2e8f0; }
+    .pass { color: #4ade80; } .fail { color: #f87171; }
+  </style>
+</head>
+<body>
+  <h2>Kết quả kiểm thử PDF Tool</h2>
+  <ul id="results"></ul>
+  <script src="utils.js"></script>
+  <script>
+    const { parsePageRanges } = window.PDFToolUtils;
+    const cases = [
+      { name: "Dải đơn giản '1-3'", input: "1-3", max: 10, expected: [0, 1, 2] },
+      { name: "Kết hợp dải & lẻ '1-2, 5, 8-9'", input: "1-2, 5, 8-9", max: 10, expected: [0, 1, 4, 7, 8] },
+      { name: "Dải ngược '5-3'", input: "5-3", max: 10, expected: [2, 3, 4] },
+      { name: "Vượt quá số trang '1-2, 99'", input: "1-2, 99", max: 5, expected: [0, 1] },
+      { name: "Trùng lặp '2, 2, 1-3'", input: "2, 2, 1-3", max: 5, expected: [0, 1, 2] },
+      { name: "Chuỗi rỗng hoặc lỗi 'abc, -'", input: "abc, -", max: 5, expected: [] },
+      { name: "Chuỗi rỗng ''", input: "", max: 5, expected: [] },
+      { name: "Số trang = 0", input: "1-3", max: 0, expected: [] },
+      { name: "Số 0 và số âm '0, -2'", input: "0, -2", max: 5, expected: [] },
+      { name: "Dải bị cắt biên '3-99'", input: "3-99", max: 5, expected: [2, 3, 4] },
+      { name: "Dải một trang '4-4'", input: "4-4", max: 5, expected: [3] },
+      { name: "Khoảng trắng ' 1 - 2 ,  4 '", input: " 1 - 2 ,  4 ", max: 5, expected: [0, 1, 3] },
+      { name: "Token lẫn chữ '1a, 2-x, 3'", input: "1a, 2-x, 3", max: 5, expected: [2] },
+      { name: "Dải 3 phần '1-2-3'", input: "1-2-3", max: 5, expected: [] },
+      { name: "Không thứ tự '5, 1, 3'", input: "5, 1, 3", max: 5, expected: [0, 2, 4] },
+      { name: "Dấu phẩy thừa ',1,,2,'", input: ",1,,2,", max: 5, expected: [0, 1] },
+    ];
+    const ul = document.getElementById("results");
+    let passed = 0;
+    cases.forEach((c) => {
+      const actual = parsePageRanges(c.input, c.max);
+      const ok = JSON.stringify(actual) === JSON.stringify(c.expected);
+      if (ok) passed++;
+      const li = document.createElement("li");
+      li.className = ok ? "pass" : "fail";
+      li.textContent = `[${ok ? "PASS" : "FAIL"}] ${c.name} => ${JSON.stringify(actual)}`;
+      ul.appendChild(li);
+    });
+    const summary = document.createElement("p");
+    summary.innerHTML = `<strong>Tổng kết: ${passed}/${cases.length} PASS</strong>`;
+    ul.after(summary);
+  </script>
+</body>
+</html>
