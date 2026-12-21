@@ -22,6 +22,7 @@ header h1 { margin: 0 0 6px; font-size: 1.6rem; }
 .file-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; gap: 10px; }
 .file-item .meta { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-item .badge { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; background: var(--warn-bg); color: var(--warn-text); margin-left: 6px; }
+.file-item .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
 .item-controls button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 4px 8px; cursor: pointer; margin-left: 4px; }
 .item-controls button.remove { color: var(--danger); border-color: #fecaca; }
 .split-toolbar { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }

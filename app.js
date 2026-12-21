@@ -312,3 +312,92 @@ splitRunBtn.addEventListener("click", async () => {
     setProgress(null);
   } catch (err) { setProgress(null); showToast(`Lỗi khi tách PDF: ${err.message}`, "error"); }
 });
+
+/* ============================================================
+ * Tab 3: Gỡ mật khẩu PDF
+ * Người dùng nhập mật khẩu ĐÃ BIẾT của chính file của họ để tạo
+ * bản PDF "sạch" (không mật khẩu). Đây KHÔNG phải công cụ dò/bẻ
+ * mật khẩu: nếu người dùng không biết mật khẩu và bấm "Bỏ qua",
+ * loadPdfSmart() đã tự báo lỗi và trả về null — file đó bị loại
+ * khỏi danh sách, các file khác vẫn xử lý bình thường như cũ.
+ * ============================================================ */
+let unlockItems = [];
+const unlockListEl = document.getElementById("unlock-list");
+const unlockRunBtn = document.getElementById("unlock-run-btn");
+const unlockClearBtn = document.getElementById("unlock-clear-btn");
+
+function renderUnlockList() {
+  unlockListEl.innerHTML = "";
+  unlockItems.forEach((item, idx) => {
+    const li = document.createElement("li");
+    li.className = "file-item";
+    const badge = item.mode === "raster-fallback"
+      ? `<span class="badge">Đã gỡ khóa — chế độ ảnh</span>`
+      : `<span class="badge ok">Vốn không có mật khẩu</span>`;
+    li.innerHTML = `<div class="meta"><strong>${idx + 1}.</strong> ${escapeHtml(item.name)} — ${item.pageCount} trang ${badge}</div>
+      <div class="item-controls">
+        <button type="button" class="remove" onclick="removeUnlockItem(${idx})">✕</button>
+      </div>`;
+    unlockListEl.appendChild(li);
+  });
+  unlockRunBtn.disabled = unlockItems.length === 0;
+  unlockClearBtn.classList.toggle("hidden", unlockItems.length === 0);
+}
+window.removeUnlockItem = (idx) => {
+  if (unlockItems[idx]?.pdfjsDoc) unlockItems[idx].pdfjsDoc.destroy();
+  unlockItems.splice(idx, 1);
+  renderUnlockList();
+};
+async function handleUnlockFiles(fileList) {
+  const files = Array.from(fileList);
+  for (const f of files) {
+    if (!isPdfFile(f)) continue;
+    // loadPdfSmart tự hỏi mật khẩu khi cần; nếu người dùng không biết
+    // và bấm "Bỏ qua" với file khóa quyền xem, nó trả về null (đã báo lỗi) -> bỏ qua file này.
+    const loaded = await loadPdfSmart(f);
+    if (loaded) unlockItems.push(loaded);
+  }
+  renderUnlockList();
+}
+const unlockDrop = document.getElementById("unlock-dropzone");
+unlockDrop.addEventListener("dragover", (e) => { e.preventDefault(); unlockDrop.classList.add("dragover"); });
+unlockDrop.addEventListener("dragleave", () => unlockDrop.classList.remove("dragover"));
+unlockDrop.addEventListener("drop", (e) => { e.preventDefault(); unlockDrop.classList.remove("dragover"); handleUnlockFiles(e.dataTransfer.files); });
+document.getElementById("unlock-input").addEventListener("change", (e) => { handleUnlockFiles(e.target.files); e.target.value = ""; });
+unlockClearBtn.addEventListener("click", () => { unlockItems.forEach((it) => it.pdfjsDoc && it.pdfjsDoc.destroy()); unlockItems = []; renderUnlockList(); });
+
+async function buildCleanPdfBytes(item, onStep) {
+  if (item.mode === "raster-fallback") {
+    const outDoc = await PDFDocument.create();
+    await appendRasterPages(outDoc, item.pdfjsDoc, Array.from({ length: item.pageCount }, (_, k) => k), onStep);
+    return outDoc.save();
+  }
+  // Đã không có mật khẩu: lưu lại (re-save) qua pdf-lib để đảm bảo file đầu ra
+  // là một PDF "sạch", không còn cờ hạn chế quyền nào sót lại.
+  const doc = await PDFDocument.load(item.bytes);
+  return doc.save();
+}
+unlockRunBtn.addEventListener("click", async () => {
+  if (unlockItems.length === 0) return;
+  try {
+    setProgress(5, "Đang gỡ mật khẩu...");
+    const outputs = [];
+    for (let i = 0; i < unlockItems.length; i++) {
+      const item = unlockItems[i];
+      const baseName = item.name.replace(/\.pdf$/i, "");
+      const bytes = await buildCleanPdfBytes(item, (d, t) =>
+        setProgress(5 + Math.round(((i + d / t) / unlockItems.length) * 85), `Đang xử lý ${item.name} (${d}/${t})...`));
+      outputs.push({ name: `${baseName}_sach.pdf`, bytes });
+    }
+    setProgress(95, "Đang đóng gói file tải xuống...");
+    if (outputs.length === 1) {
+      downloadBlob(new Blob([outputs[0].bytes], { type: "application/pdf" }), outputs[0].name);
+    } else {
+      const zip = new JSZip();
+      outputs.forEach((o) => zip.file(o.name, o.bytes));
+      downloadBlob(await zip.generateAsync({ type: "blob" }), "pdf_da_go_mat_khau.zip");
+    }
+    setProgress(null);
+    showToast(`Đã tạo ${outputs.length} file PDF sạch (không mật khẩu)!`, "ok");
+  } catch (err) { setProgress(null); showToast(`Lỗi khi gỡ mật khẩu: ${err.message}`, "error"); }
+});

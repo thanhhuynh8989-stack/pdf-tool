@@ -5,6 +5,7 @@
 - Ghép nhiều PDF, sắp xếp thứ tự bằng nút ▲ ▼.
 - Tách trang bằng lưới thumbnail (lazy-load) hoặc nhập dải `1-3, 5, 8-10`; xuất 1 PDF gộp hoặc từng trang trong `.zip`.
 - Hỗ trợ PDF khóa quyền / có mật khẩu (xuất ở chế độ ảnh).
+- **Gỡ mật khẩu:** người dùng tự nhập mật khẩu *đã biết* của file để xuất bản PDF sạch (không mật khẩu); file nào không rõ mật khẩu sẽ bị bỏ qua, các file khác vẫn xử lý bình thường. Đây không phải công cụ dò/bẻ mật khẩu.
 
 ## Cấu trúc
 

@@ -19,6 +19,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="merge">🔗 Ghép PDF (Merge)</button>
       <button class="tab-btn" data-tab="split">✂️ Tách PDF (Split)</button>
+      <button class="tab-btn" data-tab="unlock">🔓 Gỡ mật khẩu</button>
     </div>
 
     <div id="toast" class="toast hidden"></div>
@@ -66,6 +67,20 @@
           <button id="split-run-btn" class="btn primary" disabled>Tách &amp; Tải xuống</button>
         </div>
       </div>
+    </section>
+
+    <section id="tab-unlock" class="tab-panel">
+      <div id="unlock-dropzone" class="dropzone">
+        <input type="file" id="unlock-input" accept="application/pdf" multiple hidden />
+        <p>Kéo thả PDF có mật khẩu vào đây hoặc <button type="button" class="link-btn" onclick="document.getElementById('unlock-input').click()">chọn file từ máy</button></p>
+        <small>Bạn sẽ được hỏi mật khẩu cho từng file khóa. Nhập đúng mật khẩu <u>bạn đã biết</u> để gỡ khóa; nếu không biết, bấm <b>Bỏ qua</b> — file đó sẽ không nằm trong kết quả, các file còn lại vẫn xử lý bình thường.</small>
+      </div>
+      <ul id="unlock-list" class="file-list"></ul>
+      <div class="actions">
+        <button id="unlock-clear-btn" class="btn secondary hidden">Xóa tất cả</button>
+        <button id="unlock-run-btn" class="btn primary" disabled>Gỡ mật khẩu &amp; Tải file sạch</button>
+      </div>
+      <p class="muted" style="margin-top:12px;">Sau khi tải file sạch (không mật khẩu) về, bạn có thể đưa chúng vào tab <b>Ghép</b> hoặc <b>Tách</b> như file PDF bình thường.</p>
     </section>
 
     <div id="progress-wrapper" class="progress-wrapper hidden">
