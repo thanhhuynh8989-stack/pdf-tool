@@ -66,38 +66,34 @@ async function loadPdfSmart(file) {
   try {
     const doc = await PDFDocument.load(bytes);
     return { ...base, pageCount: doc.getPageCount(), mode: "vector", password: "" };
-  } catch (_) { /* mã hóa hoặc lỗi cấu trúc -> thử pdf.js */ }
+  } catch (_) { /* mã hóa hoặc lỗi cấu trúc -> hỏi mật khẩu rồi thử pdf.js */ }
 
-  // Bước 2: pdf.js giải mã được file chỉ khóa quyền (owner password) mà không cần mật khẩu.
+  // Bước 2: file bị mã hóa (có thể chỉ khóa quyền in/sửa, hoặc khóa cả quyền xem).
+  // Luôn hỏi mật khẩu trước — người dùng có thể nhập nếu biết, hoặc bấm "Bỏ qua"
+  // để tool tự thử mở không cần mật khẩu (chỉ thành công nếu file không khóa quyền xem).
   // Lưu ý: pdf-lib với ignoreEncryption KHÔNG giải mã nội dung -> trang xuất ra bị hỏng,
   // nên file mã hóa luôn đi qua pdf.js và xuất dạng ảnh.
-  let needPassword = false;
-  try {
-    const pdfjsDoc = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
-    return { ...base, pageCount: pdfjsDoc.numPages, mode: "raster-fallback", password: "", pdfjsDoc,
-      note: "File khóa quyền in/sửa — đã tự chuyển sang chế độ xuất trang dưới dạng ảnh" };
-  } catch (err) {
-    needPassword = err && err.name === "PasswordException";
-    if (!needPassword) {
-      showToast(`Không thể đọc "${file.name}": file có thể bị hỏng hoặc không phải PDF hợp lệ.`, "error");
-      return null;
-    }
-  }
-
-  // Bước 3: file cần mật khẩu mở (User Password) -> hỏi người dùng
   const answer = await askPassword(file.name);
-  if (answer.action === "submit" && answer.password) {
-    try {
-      const pdfjsDoc = await pdfjsLib.getDocument({ data: bytes.slice(0), password: answer.password }).promise;
-      return { ...base, pageCount: pdfjsDoc.numPages, mode: "raster-fallback", password: answer.password, pdfjsDoc,
-        note: "Đã mở khóa bằng mật khẩu (sẽ xuất dưới dạng ảnh chất lượng cao)" };
-    } catch (_) {
-      showToast(`Mật khẩu không đúng cho "${file.name}".`, "error");
-      return null;
+  const tryPassword = answer.action === "submit" && answer.password ? answer.password : undefined;
+  try {
+    const pdfjsDoc = await pdfjsLib.getDocument({ data: bytes.slice(0), password: tryPassword }).promise;
+    return { ...base, pageCount: pdfjsDoc.numPages, mode: "raster-fallback", password: tryPassword || "", pdfjsDoc,
+      note: tryPassword
+        ? "Đã mở khóa bằng mật khẩu (sẽ xuất dưới dạng ảnh chất lượng cao)"
+        : "File khóa quyền in/sửa — đã tự chuyển sang chế độ xuất trang dưới dạng ảnh" };
+  } catch (err) {
+    if (err && err.name === "PasswordException") {
+      showToast(
+        tryPassword
+          ? `Mật khẩu không đúng cho "${file.name}".`
+          : `Không thể mở "${file.name}" vì file khóa cả quyền xem (User Password) và bạn chưa nhập mật khẩu.`,
+        "error"
+      );
+    } else {
+      showToast(`Không thể đọc "${file.name}": file có thể bị hỏng hoặc không phải PDF hợp lệ.`, "error");
     }
+    return null;
   }
-  showToast(`Không thể mở "${file.name}" vì file khóa cả quyền xem (User Password) và bạn chưa nhập mật khẩu.`, "error");
-  return null;
 }
 
 async function appendRasterPages(targetDoc, pdfjsDoc, pageIndices, onStep) {
