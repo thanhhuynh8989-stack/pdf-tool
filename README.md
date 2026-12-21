@@ -32,6 +32,16 @@ git push -u origin main
 Sau đó vào **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**.
 Trang sẽ có tại `https://<user>.github.io/<repo>/` sau khoảng 1 phút. Kiểm thử tại `/tests.html`.
 
+## Cài đặt ra màn hình chính (PWA)
+
+Trang này là một Progressive Web App — có thể cài như một ứng dụng thật, dùng được cả khi mất mạng (sau lần mở đầu).
+
+- **Android (Chrome):** mở trang, bấm nút **📲 Cài đặt ứng dụng** ở góc phải thanh tab, hoặc vào menu ⋮ → "Cài đặt ứng dụng" / "Thêm vào Màn hình chính".
+- **iPhone/iPad (Safari):** bấm nút Chia sẻ (hình vuông mũi tên đi lên) → **Thêm vào MH chính**. Safari không có nút cài tự động như Android.
+- **Máy tính (Chrome/Edge):** bấm icon cài đặt ⊕ trên thanh địa chỉ, hoặc nút **📲 Cài đặt ứng dụng**.
+
+Icon ứng dụng, tên hiển thị và chế độ toàn màn hình (không thanh địa chỉ) được khai báo trong `manifest.json`; `sw.js` là service worker lo việc cache file tĩnh để dùng lại khi offline.
+
 ## Chạy cục bộ
 
 ```bash

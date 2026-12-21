@@ -2,8 +2,20 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PDF Tool — Ghép & Tách PDF Bảo Mật (100% Trình Duyệt)</title>
+
+  <!-- PWA: cho phép cài đặt ra màn hình chính như một ứng dụng -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PDF Tool" />
+
   <link rel="stylesheet" href="style.css" />
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -20,6 +32,7 @@
       <button class="tab-btn active" data-tab="merge">🔗 Ghép PDF (Merge)</button>
       <button class="tab-btn" data-tab="split">✂️ Tách PDF (Split)</button>
       <button class="tab-btn" data-tab="unlock">🔓 Gỡ mật khẩu</button>
+      <button id="install-btn" type="button" class="tab-btn install-btn hidden">📲 Cài đặt ứng dụng</button>
     </div>
 
     <div id="toast" class="toast hidden"></div>
